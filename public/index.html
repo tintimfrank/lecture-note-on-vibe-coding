@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe Coding 创意编程讲义</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #161616;
+    --muted: #5a5a5a;
+    --rule: #d4d4d4;
+    --acm: #660874;
+    --tint: #F8F5FA;
+  }
+  a[data-go] { cursor: pointer; }
+  body.locked > header, body.locked > main, body.locked > footer { display: none; }
+  #gate { position: fixed; inset: 0; z-index: 100; background: var(--tint); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  body:not(.locked) #gate { display: none; }
+  #gate .gate-box { width: 100%; max-width: 340px; background: #fff; border: 1px solid var(--rule); border-top: 3px solid var(--acm); padding: 28px 24px; display: flex; flex-direction: column; gap: 12px; }
+  #gate h1 { margin: 0; font-size: 20px; color: var(--acm); }
+  #gate p { margin: 0; font-size: 14px; color: var(--muted); }
+  #gate input { font: inherit; font-size: 15px; padding: 9px 10px; border: 1px solid var(--rule); border-radius: 2px; }
+  #gate input:focus { outline: 2px solid var(--acm); outline-offset: -1px; border-color: var(--acm); }
+  #gate button { font: inherit; font-size: 15px; padding: 9px; border: 0; border-radius: 2px; background: var(--acm); color: #fff; cursor: pointer; }
+  #gate .err { color: #a4161a; min-height: 1.2em; }
+  body.home #titleblock { display: none; }
+  .banner { margin: 0 0 28px; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgba(102, 8, 116, .14); }
+  .banner-bar { background: linear-gradient(90deg, #660874 0%, #7d1f86 55%, #b0102a 100%); color: #fff; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .banner-bar .brand { display: flex; flex-direction: column; gap: 2px; }
+  .banner-bar .brand b { font-size: 20px; letter-spacing: .08em; }
+  .banner-bar .brand small { font-size: 12px; letter-spacing: .18em; opacity: .85; }
+  .banner-bar .tag { font-size: 13px; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); white-space: nowrap; }
+  .banner-art { position: relative; aspect-ratio: 3 / 1; min-height: 180px; background: #3b0a44 url("./img/banner.png") center / cover no-repeat; display: flex; align-items: center; padding: 24px 28px; }
+  .banner-art::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(40, 4, 46, .78) 0%, rgba(40, 4, 46, .35) 55%, rgba(40, 4, 46, 0) 100%); }
+  .banner-art .copy { position: relative; display: flex; flex-direction: column; gap: 8px; color: #fff; max-width: 70%; }
+  .banner-art .year { align-self: flex-start; font-size: 13px; font-weight: 700; color: var(--acm); background: #fdf3e3; padding: 3px 10px; border-radius: 6px; letter-spacing: .1em; }
+  .banner-art h1 { margin: 0; font-size: 34px; line-height: 1.2; font-weight: 700; letter-spacing: .04em; text-wrap: balance; }
+  .banner-art p { margin: 0; font-size: 15px; opacity: .9; }
+  @media (max-width: 560px) {
+    .banner-bar .tag { display: none; }
+    .banner-art h1 { font-size: 24px; }
+    .banner-art .copy { max-width: 100%; }
+  }
+  * { box-sizing: border-box; }
+  html { background: #fff; }
+  body {
+    margin: 0;
+    font-family: "Source Serif 4", "Songti SC", "Noto Serif SC", "SimSun", serif;
+    color: var(--ink);
+    line-height: 1.6;
+    font-size: 16px;
+  }
+  a { color: var(--acm); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre, .mono { font-family: "Geist Mono", ui-monospace, Menlo, Consolas, monospace; }
+
+  .runhead {
+    border-bottom: 1px solid var(--ink);
+    font-size: 12px;
+    letter-spacing: .06em;
+    color: var(--muted);
+  }
+  .runhead .in {
+    max-width: 780px; margin: 0 auto; padding: 10px 20px;
+    display: flex; justify-content: space-between; gap: 12px;
+  }
+  .runhead b { color: var(--acm); font-weight: 700; letter-spacing: .12em; }
+
+  main { max-width: 780px; margin: 0 auto; padding: 32px 20px 64px; }
+
+  .titleblock { text-align: center; padding-bottom: 20px; border-bottom: 1px solid var(--rule); margin-bottom: 24px; }
+  .kicker { font-size: 13px; color: var(--acm); letter-spacing: .1em; font-weight: 600; margin: 0 0 8px; }
+  .titleblock h1 { font-size: 28px; line-height: 1.3; margin: 0 0 8px; font-weight: 700; text-wrap: balance; }
+  .titleblock .meta { font-size: 14px; color: var(--muted); margin: 0; }
+
+  .abstract { margin: 0 0 28px; font-size: 15px; }
+  .abstract .lbl { font-weight: 700; letter-spacing: .08em; margin-right: 6px; }
+  .keypoint { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 10px 0; margin: 20px 0; font-size: 15px; }
+  .keypoint .lbl { font-weight: 700; color: var(--acm); margin-right: 6px; }
+
+  section.page { display: none; counter-reset: h2; }
+  section.page.active { display: block; }
+  section.page h2 {
+    font-size: 18px; font-weight: 700; margin: 32px 0 10px;
+    counter-increment: h2; counter-reset: h3;
+  }
+  section.page h2::before { content: counter(h2) "\2003"; color: var(--acm); }
+  section.page h3 { font-size: 16px; font-weight: 700; font-style: italic; margin: 20px 0 6px; counter-increment: h3; }
+  section.page h3::before { content: counter(h2) "." counter(h3) "\2002"; font-style: normal; color: var(--acm); }
+  section.page.nonum h2::before, section.page.nonum h3::before { content: none; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 4px; }
+  strong { font-weight: 700; }
+
+  code { font-size: .86em; background: var(--tint); padding: 1px 5px; border-radius: 2px; }
+  pre {
+    background: var(--tint); border-left: 3px solid var(--acm);
+    padding: 12px 14px; overflow-x: auto; font-size: 13px; line-height: 1.5; margin: 0 0 14px;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; }
+
+  .tbl { overflow-x: auto; margin: 14px 0 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+  th { text-align: left; font-weight: 700; border-bottom: 1px solid var(--ink); padding: 8px 10px; }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td pre { margin: 0; border-left: none; padding: 8px; font-size: 12px; }
+  td ul { margin: 0; padding-left: 18px; }
+  .caption { font-size: 13px; color: var(--muted); text-align: center; margin: -12px 0 20px; }
+
+  .card { border: 1px solid var(--rule); padding: 12px 14px; margin: 12px 0; }
+  .card .t { font-weight: 700; color: var(--acm); margin-bottom: 6px; }
+
+  /* Catalog */
+  .stage { margin-top: 28px; }
+  .stage-h { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--ink); padding-bottom: 4px; margin-bottom: 4px; }
+  .stage-h h2 { margin: 0; font-size: 17px; }
+  .stage-h h2::before { content: none !important; }
+  .stage-h span { font-size: 13px; color: var(--muted); }
+  .toc a { display: grid; grid-template-columns: 56px 1fr auto; gap: 4px 12px; padding: 12px 4px; border-bottom: 1px solid var(--rule); color: var(--ink); }
+  .toc a:hover { text-decoration: none; background: var(--tint); }
+  .toc .n { font-family: "Geist Mono", monospace; font-size: 22px; color: var(--acm); font-weight: 600; line-height: 1.2; grid-row: span 2; }
+  .toc .nm { font-weight: 700; font-size: 16px; }
+  .toc .ds { font-size: 14px; color: var(--muted); grid-column: 2 / 4; }
+  .toc .go { font-size: 13px; color: var(--acm); }
+
+  .pager { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--ink); margin-top: 40px; padding-top: 14px; font-size: 14px; }
+  .pager a { max-width: 48%; }
+  .pager .home { text-align: center; }
+  .pager small { display: block; color: var(--muted); font-size: 12px; }
+  .pager .next { text-align: right; margin-left: auto; }
+
+  footer { border-top: 1px solid var(--rule); font-size: 12px; color: var(--muted); }
+  footer .in { max-width: 780px; margin: 0 auto; padding: 10px 20px; display: flex; justify-content: space-between; }
+
+  @media (max-width: 560px) {
+    .titleblock h1 { font-size: 23px; }
+    .toc a { grid-template-columns: 44px 1fr; }
+    .toc .go { display: none; }
+    .toc .ds { grid-column: 2; }
+  }
+</style>
+</head>
+<body class="locked">
+
+<div id="gate">
+  <div id="gateForm" class="gate-box" role="form" aria-label="访问验证">
+    <h1>Vibe Coding 创意编程讲义</h1>
+    <p>本讲义仅供课程内部使用，请输入访问密码。</p>
+    <label class="sr-only" for="pwd" style="position:absolute;left:-9999px">访问密码</label>
+    <input id="pwd" type="password" placeholder="访问密码" autocomplete="off">
+    <button type="button" id="gateBtn">解锁</button>
+    <p class="err" id="gateErr" role="alert"></p>
+  </div>
+</div>
+
+<header class="runhead"><div class="in"><span><b>VIBE CODING</b>&nbsp;&nbsp;创意编程讲义</span><span id="runRight">目录</span></div></header>
+
+<main>
+  <div class="titleblock" id="titleblock"></div>
+
+  <!-- 0 目录 -->
+  <section class="page nonum" data-page="0">
+    <div class="banner">
+      <div class="banner-bar">
+        <div class="brand"><b>VIBE CODING</b><small>CREATIVE CODING LECTURE NOTES</small></div>
+        <span class="tag">共 10 讲 + 附录</span>
+      </div>
+      <div class="banner-art" role="img" aria-label="紫色与暖橙色纸带交织的课程横幅">
+        <div class="copy">
+          <span class="year">2026 · 课程讲义</span>
+          <h1>Vibe Coding 创意编程</h1>
+          <p>从语法直觉，到生产级工程生态</p>
+        </div>
+      </div>
+    </div>
+    <p class="abstract"><span class="lbl">摘要</span>本课程从 JavaScript 语法直觉出发，经由 P5.js 生态、作品意象板与代码分层的系统建模，最终进入本地 AI 编辑器、Git 与 Spec/Skills/MCP 构成的生产级工程生态。点击任一讲进入阅读。</p>
+    <nav class="toc" aria-label="课程目录">
+      <div class="stage"><div class="stage-h"><h2>第一阶段</h2><span>L1 – L2 基础认知</span></div>
+        <a role="button" tabindex="0" data-go="1"><span class="n">01</span><span class="nm">JavaScript 程序构成：核心语法元素解析</span><span class="go">阅读 →</span><span class="ds">拆解变量、数据类型、控制流与函数等基础构件，建立“立意—开篇—循环—互动”的程序写作结构观。</span></a>
+        <a role="button" tabindex="0" data-go="2"><span class="n">02</span><span class="nm">P5.js 生态系统：扩展创意编程的边界</span><span class="go">阅读 →</span><span class="ds">掌握 P5.js 作为“视觉黏合剂”调用 ml5.js（AI 手势）、three.js（3D 渲染）、Matter.js（物理引擎）与 D3.js。</span></a>
+        <a role="button" tabindex="0" data-go="3"><span class="n">03</span><span class="nm">Web 前端构建范式：原生三要素与组件化框架</span><span class="go">阅读 →</span><span class="ds">对比 HTML/CSS/JS “关注点分离”与 React/Vue “功能内聚”两种技术范式，建立前端全局视野。</span></a>
+      </div>
+      <div class="stage"><div class="stage-h"><h2>第二阶段</h2><span>L3 – L4 系统建模</span></div>
+        <a role="button" tabindex="0" data-go="4"><span class="n">04</span><span class="nm">函数功能速查表：蒙德里安系列案例</span><span class="go">阅读 →</span><span class="ds">梳理自定义核心算法函数与库函数的职责分工、调用时机与速查字典，学会阅读并拆解现有项目。</span></a>
+        <a role="button" tabindex="0" data-go="5"><span class="n">05</span><span class="nm">创意作品意象板：解构与描述</span><span class="go">阅读 →</span><span class="ds">建立“画面—动效—交互”三维量化框架，引入拉班八种力效词汇精确定义并向 AI 传达交互质感。</span></a>
+        <a role="button" tabindex="0" data-go="6"><span class="n">06</span><span class="nm">创意编程的语言生态：从 Web 到原生</span><span class="go">阅读 →</span><span class="ds">横向对比 JavaScript、C++、Python、R 与 GLSL 的性能与平台边界，学会根据创意需求进行技术选型。</span></a>
+        <a role="button" tabindex="0" data-go="7"><span class="n">07</span><span class="nm">案例深度解析：手势驱动蒙德里安的代码分层</span><span class="go">阅读 →</span><span class="ds">掌握六层软件架构思维（环境、静态、物理、感知、交互、渲染），理清复杂交互系统的数据流向。</span></a>
+      </div>
+      <div class="stage"><div class="stage-h"><h2>第三阶段</h2><span>L5 生产级工程生态</span></div>
+        <a role="button" tabindex="0" data-go="8"><span class="n">08</span><span class="nm">工作台升级：从在线沙箱到本地 AI 编辑器</span><span class="go">阅读 →</span><span class="ds">安装 Trae / VS Code、Git 基础件与 Live Server，打通本地多文件开发环境与摄像头跨域权限。</span></a>
+        <a role="button" tabindex="0" data-go="9"><span class="n">09</span><span class="nm">工程安全网：用 Git 给创意代码上“保险”</span><span class="go">阅读 →</span><span class="ds">掌握可视化 Git 三板斧（Commit 快照、Discard 回滚、Branch 分支）、六层架构多文件拆分与在线发布。</span></a>
+        <a role="button" tabindex="0" data-go="10"><span class="n">10</span><span class="nm">人机协作协议：用 Spec、Skills 与 MCP 指挥 AI</span><span class="go">阅读 →</span><span class="ds">用 <code>SPEC.md</code> 固化意象板、配置 Rules/Skills 规范，并通过 MCP 或设计稿直传实现高精度界面还原。</span></a>
+      </div>
+      <div class="stage"><div class="stage-h"><h2>课程配套实战手册</h2><span>速查工具</span></div>
+        <a role="button" tabindex="0" data-go="11"><span class="n">A</span><span class="nm">Vibe Coding 排雷速查卡：常见报错与高频指挥模板</span><span class="go">阅读 →</span><span class="ds">本地开发三大经典报错自查表（CORS、未定义、404）+ 文件拆分与规格文档生成标准提示词库。</span></a>
+      </div>
+    </nav>
+  </section>
+
+  <!-- 1 -->
+  <section class="page" data-page="1">
+    <p class="abstract"><span class="lbl">摘要</span>我们之前的所有 P5.js 项目都是用 JavaScript 语言编写的。无论是复杂的物理模拟还是手势交互，其底层都是由一系列基础的 JavaScript 语法元素组合而成。本讲义的目的，就是系统性地梳理这些核心构成元素，理解它们各自的作用。</p>
+    <div class="keypoint"><span class="lbl">核心观点</span>一个复杂的程序，无论看起来多么神奇，都是由非常基础的语法构件（如变量、函数、循环等）搭建起来的。掌握这些构件，是进行任何编程创造的前提。</div>
+
+    <h2>JavaScript 核心构成元素表</h2>
+    <p>下表列举了构成一个 JavaScript 程序的主要元素，并提供了语法示例、功能说明及其在我们 P5.js 项目中的具体应用。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>元素</th><th>语法示例</th><th>功能说明</th><th>在 P5.js 项目中的应用</th></tr></thead>
+      <tbody>
+        <tr><td><strong>变量与常量</strong></td><td><pre><code>let x = 100;
+const DAMPING = 0.95;</code></pre></td><td>用于存储数据。<code>let</code> 声明的变量可以被重新赋值，而 <code>const</code> 声明的常量在声明后其值不能被改变。</td><td><code>let nodes = [];</code>（存储会变化的节点数组）<br><code>const SPLIT_COUNT = 15;</code>（存储不会变的配置参数）</td></tr>
+        <tr><td><strong>数据类型</strong></td><td><pre><code>// Number
+let num = 15;
+// String
+let name = "Mondrian";
+// Boolean
+let isDrawing = true;
+// Array
+let PALETTE = [[...], ...];
+// Object
+let rect = { x: 0, y: 0 };</code></pre></td><td>定义了变量可以存储的数据种类。主要包括数字、字符串、布尔值（真/假）、数组（有序列表）和对象（键值对集合）。</td><td>颜色数组（<code>PALETTE</code>）、矩形信息对象（<code>rects</code> 数组中的元素）、分割次数（<code>SPLIT_COUNT</code>）等。</td></tr>
+        <tr><td><strong>运算符</strong></td><td><pre><code>let sum = a + b;
+let newWidth = r.w * 0.5;
+if (i &lt; 10) { ... }
+if (x &gt; 0 &amp;&amp; y &gt; 0) { ... }</code></pre></td><td>用于执行各种运算，如数学计算（<code>+</code>, <code>*</code>）、赋值（<code>=</code>）、比较（<code>&lt;</code>, <code>&gt;</code>, <code>===</code>）和逻辑判断（<code>&amp;&amp;</code> 与, <code>||</code> 或）。</td><td><code>let splitX = r.x + r.w * 0.5;</code>（计算分割点）<br><code>if (random() &gt; 0.5)</code>（进行概率判断）</td></tr>
+        <tr><td><strong>控制流</strong></td><td><pre><code>// 条件语句
+if (condition) {
+  // ...
+} else {
+  // ...
+}
+
+// 循环语句
+for (let i = 0; i &lt; 10; i++) {
+  // ...
+}</code></pre></td><td>控制代码的执行顺序。<strong>条件语句</strong>（<code>if/else</code>）根据条件决定执行哪段代码；<strong>循环语句</strong>（<code>for</code>, <code>while</code>）重复执行某段代码。</td><td><code>for (let r of rects)</code>（遍历所有矩形进行绘制）<br><code>if (dist &lt; 50)</code>（判断鼠标是否在节点附近）</td></tr>
+        <tr><td><strong>函数</strong></td><td><pre><code>function drawHands() {
+  // ...
+}
+let force = calculateForce(node);</code></pre></td><td>一个可重复使用的代码块。它可以接受输入参数，执行特定任务，并返回一个结果。这是组织和模块化代码的基本方式。</td><td>我们编写的所有辅助函数，如 <code>applyForces()</code>, <code>updatePositions()</code>, <code>drawVoronoiInRect()</code>。以及 P5.js 的核心生命周期函数 <code>setup()</code> 和 <code>draw()</code>。</td></tr>
+        <tr><td><strong>类</strong></td><td><pre><code>class Particle {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+  }
+  display() {
+    ellipse(this.x, this.y, 10);
+  }
+}</code></pre></td><td>创建对象的蓝图或模板。它封装了对象的属性（数据）和方法（行为）。通过 <code>new Particle(...)</code> 可以创建多个具有相同结构和行为的粒子实例。</td><td>在更复杂的项目中，我们可以将“节点”或“矩形”定义为类，使其自身包含更新和显示的方法，使代码更具组织性。例如 <code>class Node { ... }</code>。</td></tr>
+        <tr><td><strong>模块</strong></td><td><pre><code>// utils.js
+export function calculateForce() { ... }
+
+// sketch.js
+import { calculateForce } from './utils.js';</code></pre></td><td>一种将代码分割到不同文件中的机制。使用 <code>export</code> 导出一个文件中的函数或变量，然后使用 <code>import</code> 在另一个文件中引入并使用它们。</td><td>在 P5.js Web Editor 项目中，<code>index.html</code> 通过 <code>&lt;script src="sketch.js"&gt;</code> 引入了整个脚本文件，这是一种简单的模块化形式。在更大型的项目中，会使用 <code>import/export</code>。</td></tr>
+        <tr><td><strong>注释</strong></td><td><pre><code>// 这是一个单行注释
+
+/*
+  这是一个
+  多行注释
+*/</code></pre></td><td>用于在代码中添加解释性文字。注释会被解释器忽略，不会执行，其唯一目的是为了让人类（包括未来的自己）更容易理解代码的意图。</td><td>我们所有代码中的解释性文字，如 <code>// 阶段一：生成拓扑结构</code> 或 <code>// 手指推开节点的力度</code>。</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>程序执行的逻辑流：一个程序的“写作结构”</h2>
+    <p>理解了单个的语法元素后，我们需要知道计算机是如何将它们组织起来并按顺序执行的。一个程序的执行流程，很像一篇文章的写作结构，遵循“先什么，后什么”的逻辑顺序。</p>
+    <h3>立意与大纲（声明与定义）</h3>
+    <p>这对应于程序开始执行前的“准备阶段”。在代码的最顶层，我们定义了整个程序的基本规则和所需的数据容器。</p>
+    <ul>
+      <li><strong>定义常量（<code>const</code>）：</strong>就像确立文章的核心论点和基本公理，这些值（如 <code>SPLIT_COUNT</code>, <code>DAMPING</code>）在程序运行期间不会改变。</li>
+      <li><strong>声明全局变量（<code>let</code>）：</strong>就像设定文章的主要角色或线索，这些容器（如 <code>nodes</code>, <code>edges</code>, <code>hands</code>）将在整个程序中被访问和修改。</li>
+    </ul>
+    <h3>开篇与布局（一次性初始化）</h3>
+    <p>这对应于 P5.js 的 <code>setup()</code> 函数。它是在所有准备工作就绪后，程序真正开始执行的<strong>第一个具体动作</strong>，且只执行一次。</p>
+    <ul>
+      <li><strong>布置场景：</strong>通过 <code>createCanvas()</code> 创建舞台。</li>
+      <li><strong>生成初始状态：</strong>执行如 <code>generateMondrianTopology()</code> 这样的函数，完成静态的、一次性的计算，为后续的动态表演打下基础。</li>
+      <li><strong>启动外部工具：</strong>初始化摄像头（<code>createCapture</code>）和加载机器学习模型（<code>ml5.handpose</code>）。</li>
+    </ul>
+    <h3>循环论证（主循环）</h3>
+    <p>这对应于 P5.js 的 <code>draw()</code> 函数，是程序的核心主体。它以极高的频率不断重复执行，就像文章中一段接一段、层层递进的论述。每一帧都严格遵循内部的顺序：</p>
+    <ol>
+      <li><strong>清理画板（<code>background()</code>）：</strong>开始新一轮绘制前，先清空上一帧的画面，如同翻开新的一页纸。</li>
+      <li><strong>收集信息/计算（<code>applyForces()</code>, <code>applyHandForces()</code>）：</strong>根据当前状态，计算所有需要更新的数据。例如，计算节点受到的力和手势产生的影响。</li>
+      <li><strong>更新状态（<code>updatePositions()</code>）：</strong>基于上一步的计算结果，更新所有角色的状态。例如，根据受力更新节点的位置。</li>
+      <li><strong>呈现结果（<code>render...()</code>, <code>draw...()</code>）：</strong>将更新后的状态以视觉形式绘制到画布上。这是每一轮论证的最终呈现。</li>
+    </ol>
+    <h3>响应与互动（事件处理）</h3>
+    <p>这并不在主循环的固定流程中，而是像文章的“读者反馈”或“脚注补充”。它们是<strong>异步</strong>的，由外部事件触发，可以随时影响程序的内部状态。</p>
+    <ul>
+      <li><strong>用户输入事件（<code>mousePressed()</code>）：</strong>当用户点击鼠标时，这个函数被触发，可能会给系统注入一股新的能量或改变某个变量。</li>
+      <li><strong>数据回调事件（<code>handpose.on('predict', ...)</code>）：</strong>当机器学习模型完成一次新的预测时，它会“回调”我们预设的函数，并将最新的手部数据传递进来，更新我们的 <code>hands</code> 变量，从而在下一帧的 <code>draw()</code> 循环中产生影响。</li>
+    </ul>
+<pre><code>// 1. 立意与大纲 (在任何函数之外)
+const RULES = { ... };
+let characters = [];
+
+// 2. 开篇与布局 (执行一次)
+function setup() {
+  createScene();
+  generateInitialCharacters();
+  loadExternalTools();
+}
+
+// 4. 响应与互动 (由外部事件触发)
+function onReaderInput(input) {
+  changeCharacterState(input);
+}
+ExternalTool.onDataReady(data =&gt; {
+  updateGlobalData(data);
+});
+
+// 3. 循环论证 (不断重复)
+function draw() {
+  clearPage();                   // 清理
+  let analysis = analyzeState(); // 计算
+  updateCharacters(analysis);    // 更新
+  renderScene();                 // 呈现
+}</code></pre>
+  </section>
+
+  <!-- 2 -->
+  <section class="page" data-page="2">
+    <p class="abstract"><span class="lbl">摘要</span>P5.js 本身是一个专注于 2D 绘图和交互的强大工具。然而，它的真正潜力在于其作为“黏合剂”的能力，可以将其他专注于特定领域的 JavaScript 库集成到创意项目中。本讲义将介绍几个与 P5.js 协同工作的关键库，它们共同构成了 P5.js 广阔的生态系统。</p>
+    <div class="keypoint"><span class="lbl">核心思想</span>P5.js 负责绘图循环（<code>draw</code> loop）和用户输入，而其他库则在后台执行专业计算（如物理、AI、3D），P5.js 再将这些计算结果进行可视化。</div>
+
+    <h2>机器学习：ml5.js</h2>
+    <h3>简介</h3>
+    <p>ml5.js 是一个专为 Web 设计的、友好的机器学习库。它构建于 TensorFlow.js 之上，但极大地简化了 API，使得艺术家、创意编码者和学生无需深入的数学背景即可轻松使用预训练的机器学习模型。</p>
+    <h3>核心功能</h3>
+    <ul><li>图像分类、物体检测。</li><li>人体姿态估计（PoseNet）和手部关键点检测（Handpose）。</li><li>声音识别和音高检测。</li><li>文本生成（CharRNN）和情感分析。</li></ul>
+    <h3>应用案例</h3>
+    <p><strong>“手势控制动态蒙德里安”项目。</strong>在该项目中，我们使用 ml5.js 的 <code>Handpose</code> 模型实时获取手部关键点的坐标。P5.js 在 <code>draw</code> 循环中读取这些坐标，并将其转化为一个排斥力，作用于力导向系统中的节点，从而实现用手“拨动”艺术品的效果。</p>
+    <h3>集成方式</h3>
+<pre><code>&lt;!-- index.html --&gt;
+&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"&gt;&lt;/script&gt;
+&lt;script src="https://unpkg.com/ml5@0.7.1/dist/ml5.min.js"&gt;&lt;/script&gt;
+&lt;script src="sketch.js"&gt;&lt;/script&gt;</code></pre>
+
+    <h2>3D 渲染：p5.js（WebGL）与 three.js</h2>
+    <h3>P5.js 内置 WebGL 模式</h3>
+    <p>P5.js 自身包含一个 3D 渲染模式，通过在 <code>createCanvas</code> 时传入 <code>WEBGL</code> 参数来启用。它提供了一套简单易用的 API 来创建和操作 3D 图形，是进入 3D 创意编程的理想起点。</p>
+    <ul>
+      <li>创建基本 3D 图元，如 <code>box()</code>, <code>sphere()</code>, <code>plane()</code>, <code>torus()</code>。</li>
+      <li>设置简单的光照，如 <code>ambientLight()</code>, <code>pointLight()</code>。</li>
+      <li>应用基础材质，如 <code>normalMaterial()</code>, <code>specularMaterial()</code>。</li>
+      <li>通过 <code>translate()</code>, <code>rotateX()</code>, <code>scale()</code> 进行 3D 空间变换。</li>
+    </ul>
+    <p><strong>应用案例：</strong>构建一个简单的太阳系模型。使用 <code>sphere()</code> 创建太阳和行星，通过在 <code>draw</code> 循环中不断调用 <code>rotateY()</code> 来模拟行星的公转和自转。</p>
+<pre><code>// sketch.js
+function setup() {
+  createCanvas(800, 600, WEBGL); // 无需引入外部库
+}</code></pre>
+    <h3>three.js</h3>
+    <p>three.js 是 Web 3D 图形领域的行业标准库。它提供了比 P5.js WebGL 模式更强大、更底层、性能也更高的功能，适用于构建复杂的 3D 场景和应用。</p>
+    <ul><li>丰富的几何体、高级材质和着色器（Shaders）。</li><li>复杂的场景图管理、相机控制。</li><li>后期处理效果，如光晕、景深。</li><li>支持加载多种 3D 模型格式（如 GLTF, OBJ）。</li></ul>
+    <p><strong>应用案例：</strong>P5.js 用于创建 2D UI 界面（如控制面板），而 three.js 在后台负责渲染一个可交互的、照片级的汽车模型。用户在 P5.js 的 UI 上点击颜色按钮，three.js 场景中的汽车车漆会实时改变。</p>
+<pre><code>&lt;!-- index.html --&gt;
+&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"&gt;&lt;/script&gt;
+&lt;script src="sketch.js"&gt;&lt;/script&gt;</code></pre>
+
+    <h2>物理模拟：matter.js</h2>
+    <h3>简介</h3>
+    <p>Matter.js 是一个功能强大的 2D 刚体物理引擎。它能模拟重力、碰撞、摩擦和约束等物理效果，为 P5.js 的视觉元素赋予真实的物理行为。</p>
+    <h3>核心功能</h3>
+    <ul><li>创建物理世界并设置重力。</li><li>创建各种形状的刚体（矩形、圆形、多边形）。</li><li>定义物体属性，如质量、摩擦力、弹性。</li><li>添加约束，如弹簧、绳索和枢轴关节。</li><li>监听碰撞事件。</li></ul>
+    <h3>应用案例</h3>
+    <p>一个“打砖块”游戏。P5.js 负责绘制挡板、小球和砖块。Matter.js 在后台处理小球的运动轨迹、与挡板和砖块的碰撞反弹，以及砖块破碎后的物理散落效果。P5.js 每一帧都从 Matter.js 获取所有物体的位置和角度，并将其绘制出来。</p>
+    <h3>集成方式</h3>
+<pre><code>&lt;!-- index.html --&gt;
+&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.17.1/matter.min.js"&gt;&lt;/script&gt;
+&lt;script src="sketch.js"&gt;&lt;/script&gt;</code></pre>
+
+    <h2>数据处理与可视化：D3.js</h2>
+    <h3>简介</h3>
+    <p>D3.js（Data-Driven Documents）是数据可视化领域的权威工具。它本身不直接提供图表，而是提供了一套强大的工具集来将数据绑定到 DOM，并应用数据驱动的变换。</p>
+    <h3>核心功能</h3>
+    <ul><li>加载和解析数据（CSV, JSON）。</li><li>创建比例尺（Scales），将数据域映射到视觉范围。</li><li>生成坐标轴（Axes）。</li><li>提供多种布局算法，如力导向图、树图、饼图、以及我们用过的沃罗诺伊图。</li></ul>
+    <h3>应用案例</h3>
+    <p><strong>“沃罗诺伊图填充蒙德里安”项目。</strong>在该项目中，我们为每个蒙德里安矩形生成一组随机点，然后使用 D3.js 的 <code>d3.Delaunay</code> 和 <code>voronoi</code> API 计算出在该矩形边界内的沃罗诺伊图。P5.js 遍历 D3.js 返回的多边形坐标数据，并使用 <code>beginShape()</code> 和 <code>vertex()</code> 将其绘制出来。</p>
+    <h3>集成方式</h3>
+<pre><code>&lt;!-- index.html --&gt;
+&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"&gt;&lt;/script&gt;
+&lt;script src="https://d3js.org/d3.v7.min.js"&gt;&lt;/script&gt;
+&lt;script src="sketch.js"&gt;&lt;/script&gt;</code></pre>
+  </section>
+
+  <!-- 3 -->
+  <section class="page" data-page="3">
+    <p class="abstract"><span class="lbl">摘要</span>构建 Web 用户界面存在两种主要的技术范式。本讲义将分别介绍这两种范式：第一种是基于 Web 技术三要素（HTML, CSS, JS）直接分离构建的<strong>原生开发模式</strong>；第二种是由 React 等技术引领的<strong>组件化开发模式</strong>。</p>
+
+    <h2>原生开发模式：技术分离</h2>
+    <h3>核心理念</h3>
+    <p>此模式遵循<strong>关注点分离（Separation of Concerns）</strong>的核心原则。网页的三个基本层面——结构、表现和行为——被明确地划分到三个独立的文件类型中进行管理。</p>
+    <h3>核心构成：HTML, CSS, JavaScript</h3>
+    <p><strong>HTML（<code>.html</code> 文件）：</strong>定义页面的<strong>内容与结构</strong>。它规定了页面上存在哪些元素，以及它们之间的层级关系。</p>
+<pre><code>&lt;!-- index.html --&gt;
+&lt;div id="app"&gt;
+  &lt;h1&gt;欢迎&lt;/h1&gt;
+  &lt;button id="action-btn"&gt;点击我&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+    <p><strong>CSS（<code>.css</code> 文件）：</strong>定义页面的<strong>外观与布局</strong>。它控制 HTML 元素在视觉上的呈现方式，如颜色、字体、位置和大小。</p>
+<pre><code>/* style.css */
+#app { padding: 20px; }
+h1 { color: navy; }
+button { background-color: lightblue; }</code></pre>
+    <p><strong>JavaScript（<code>.js</code> 文件）：</strong>定义页面的<strong>行为与交互</strong>。它通过操作 DOM（文档对象模型）来响应用户事件和动态修改页面内容。</p>
+<pre><code>// script.js
+const button = document.getElementById('action-btn');
+button.addEventListener('click', () =&gt; {
+  document.querySelector('h1').textContent = '操作已完成';
+});</code></pre>
+    <h3>代表性技术与平台</h3>
+    <ul>
+      <li><strong>核心技术代表：</strong>HTML5, CSS3, JavaScript（ECMAScript 2015+）。像 <strong>P5.js</strong> 或 <strong>jQuery</strong> 这样的库，是在此模式下简化特定任务（如绘图或 DOM 操作）的 JavaScript 工具。</li>
+      <li><strong>代码编辑器：</strong>Visual Studio Code, Sublime Text, Atom 等。</li>
+      <li><strong>在线沙箱：</strong>CodePen, JSFiddle, JS Bin，非常适合快速验证和分享此模式下的代码片段。</li>
+      <li><strong>P5.js Web Editor：</strong>一个专为 P5.js 设计的在线环境，是此模式在创意编程领域的典型应用平台。</li>
+    </ul>
+
+    <h2>组件化开发模式：功能内聚</h2>
+    <h3>核心理念</h3>
+    <p>此模式遵循<strong>功能内聚（Feature Cohesion）</strong>的原则。它不再按技术类型（HTML/CSS/JS）组织代码，而是将 UI 拆分为多个独立的、可复用的<strong>组件（Component）</strong>。每个组件都包含了实现自身功能所需的所有代码（结构、样式和逻辑）。</p>
+    <h3>核心构成：组件</h3>
+    <p>开发者编写的是一个个组件文件（通常是 <code>.jsx</code> 或 <code>.vue</code>），其中包含了：</p>
+    <p><strong>模板（Template / JSX）：</strong>在 JavaScript 文件中使用一种名为 JSX 的语法来描述 UI 结构。这使得结构和逻辑紧密结合。</p>
+<pre><code>// WelcomeButton.jsx (React)
+function WelcomeButton() {
+  const [text, setText] = React.useState('欢迎');
+
+  function handleClick() {
+    setText('操作已完成');
+  }
+
+  // JSX: 在JS中书写UI结构
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;{text}&lt;/h1&gt;
+      &lt;button onClick={handleClick}&gt;点击我&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+    <ul>
+      <li><strong>逻辑与状态（Logic &amp; State）：</strong>组件的行为逻辑（如事件处理函数）和内部数据（状态）都定义在同一个文件内。当状态变化时，框架会自动更新 UI。</li>
+      <li><strong>样式（Styling）：</strong>组件的样式可以与组件文件放在一起，通过 CSS Modules 或 CSS-in-JS 等技术实现作用域隔离，避免全局样式污染。</li>
+    </ul>
+    <h3>代表性技术与平台</h3>
+    <ul>
+      <li><strong>React：</strong>目前最流行的前端库。<strong>Vue.js：</strong>一个渐进式 JavaScript 框架。<strong>Angular：</strong>一个全面的平台型框架。<strong>Svelte：</strong>一个将组件编译为原生 JavaScript 的编译器。</li>
+      <li><strong>本地开发环境：</strong>这是主流方式。需要安装 <strong>Node.js</strong> 环境，并使用 <strong>VS Code</strong> 等专业编辑器进行开发。项目通常由 <code>Create React App</code> 或 <code>Vite</code> 等脚手架工具创建。</li>
+      <li><strong>在线 IDE：</strong><strong>CodeSandbox</strong>（专为现代 Web 应用开发设计的在线 IDE，提供完整的框架支持和预览）；<strong>StackBlitz</strong>（可以直接在浏览器中模拟完整的 Node.js 开发环境）。</li>
+    </ul>
+
+    <h2>总结与对比</h2>
+    <div class="keypoint"><span class="lbl">关键认知</span>组件化框架并非 HTML、CSS 和 JavaScript 的替代品。它们是使用 JavaScript 编写的、更高层次的抽象工具。开发者编写的组件代码（如 JSX）在最终部署前，会被<strong>编译和打包</strong>成浏览器能够直接执行的标准 HTML、CSS 和 JavaScript 文件。</div>
+    <div class="tbl"><table>
+      <thead><tr><th>特性</th><th>原生开发模式</th><th>组件化开发模式</th></tr></thead>
+      <tbody>
+        <tr><td><strong>核心思想</strong></td><td><strong>关注点分离：</strong>按技术类型（HTML, CSS, JS）分离文件。</td><td><strong>功能内聚：</strong>按 UI 功能（组件）组织代码。</td></tr>
+        <tr><td><strong>代码组织</strong></td><td>分离的 <code>.html</code>, <code>.css</code>, <code>.js</code> 文件。</td><td>独立的组件文件（如 <code>.jsx</code>, <code>.vue</code>），每个文件包含其结构、逻辑和样式。</td></tr>
+        <tr><td><strong>UI 更新方式</strong></td><td><strong>命令式。</strong>通过 JavaScript 手动查找 DOM 元素并直接修改它（<code>document.getElementById...</code>）。</td><td><strong>声明式。</strong>开发者描述 UI 应如何根据状态显示，框架负责在状态变化时自动更新 UI。</td></tr>
+        <tr><td><strong>开发流程</strong></td><td>直接编写，无需编译（或仅需简单处理）。</td><td>需要构建流程（编译、打包），依赖 Node.js 和相关工具链。</td></tr>
+        <tr><td><strong>适用场景</strong></td><td>静态网站、内容型页面、简单的交互、基础教学。</td><td>复杂的单页应用（SPA）、数据驱动的仪表盘、大型协作项目。</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 4 -->
+  <section class="page" data-page="4">
+    <p class="abstract"><span class="lbl">摘要</span>本文档将所有蒙德里安案例（静态、动态、物理、手势等）中使用的 JavaScript 函数进行了汇总和分类。它将帮助您清晰地了解每个函数的作用、它所属的库以及它在哪个具体案例中被应用。</p>
+
+    <h2>自定义函数（Custom Functions）</h2>
+    <p>这些函数是我们为了实现特定逻辑而亲手编写的。它们构成了每个案例的核心算法。</p>
+    <h3>核心逻辑函数</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>函数名</th><th>功能说明</th><th>主要应用案例</th></tr></thead>
+      <tbody>
+        <tr><td><code>generateMondrianTopology()</code></td><td>封装了蒙德里安矩形分割的完整过程，作为力导向和手势交互案例的初始化步骤。</td><td><code>ges.html</code>, <code>mon2.html</code></td></tr>
+        <tr><td><code>extractGraphFromRects()</code></td><td>从一堆矩形中提取唯一的节点（nodes）、边（edges）和多边形（polygons），构建力导向图的数据结构。</td><td><code>ges.html</code>, <code>mon2.html</code></td></tr>
+        <tr><td><code>getOrAddNode()</code></td><td>辅助函数，用于在创建节点时避免重复。如果一个坐标的节点已存在，则返回其索引，否则创建新节点。</td><td><code>ges.html</code>, <code>mon2.html</code>（在 <code>extractGraphFromRects</code> 内部）</td></tr>
+        <tr><td><code>addEdge()</code></td><td>辅助函数，用于在节点之间添加边，并确保不重复添加相同的边（例如 A-B 和 B-A 被视为同一条边）。</td><td><code>ges.html</code>, <code>mon2.html</code>（在 <code>extractGraphFromRects</code> 内部）</td></tr>
+        <tr><td><code>applyForces()</code></td><td>计算所有物理力，包括弹簧拉伸力和节点间的排斥力，并将合力施加到每个节点上。</td><td><code>ges.html</code>, <code>mon2.html</code></td></tr>
+        <tr><td><code>updatePositions()</code></td><td>根据节点受到的力，更新其速度和位置，并应用阻尼和边界约束。</td><td><code>ges.html</code>, <code>mon2.html</code></td></tr>
+        <tr><td><code>renderDistortedGrid()</code></td><td>根据节点实时更新的位置，绘制被扭曲的蒙德里安网格。</td><td><code>ges.html</code>, <code>mon2.html</code></td></tr>
+        <tr><td><code>applyHandForces()</code></td><td><strong>（手势交互核心）</strong>计算手（特别是食指指尖）对附近节点产生的排斥力。</td><td><code>ges.html</code></td></tr>
+        <tr><td><code>drawHands()</code></td><td>在画布上绘制手部关键点，为手势交互提供视觉反馈。</td><td><code>ges.html</code></td></tr>
+        <tr><td><code>drawVoronoiInRect()</code></td><td><strong>（沃罗诺伊核心）</strong>在指定矩形内生成随机点，并使用 D3.js 计算和绘制沃罗诺伊图纹理。</td><td><code>voro.html</code></td></tr>
+      </tbody>
+    </table></div>
+    <h3>P5.js 事件 / 生命周期函数</h3>
+    <div class="keypoint"><span class="lbl">说明</span>以下函数由 P5.js 框架在特定时机（如程序开始、每帧刷新、鼠标点击）自动调用。我们只需要定义函数体内的逻辑即可。</div>
+    <div class="tbl"><table>
+      <thead><tr><th>函数名</th><th>调用时机与功能</th><th>主要应用案例</th></tr></thead>
+      <tbody>
+        <tr><td><code>setup()</code></td><td>程序启动时仅执行一次。通常用于创建画布、加载资源、初始化变量和生成静态内容。</td><td>所有案例</td></tr>
+        <tr><td><code>draw()</code></td><td>在 <code>setup()</code> 执行后，以高频率（默认 60 次/秒）循环执行。用于实现动画和实时交互。</td><td><code>ges.html</code>, <code>mon2.html</code>, <code>mon3.html</code>, <code>mon4.html</code></td></tr>
+        <tr><td><code>mousePressed()</code></td><td>当用户在画布上按下鼠标时执行一次。用于实现点击交互。</td><td><code>ges.html</code>, <code>mon2.html</code></td></tr>
+        <tr><td><code>modelReady()</code></td><td>这是一个<strong>回调函数</strong>。当 ml5.js 模型（如此处的 <code>handpose</code>）成功加载后被调用。</td><td><code>ges.html</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>库函数（Library Functions）</h2>
+    <p>这些函数由外部库提供，我们直接调用它们来实现复杂的功能，无需关心其底层实现。</p>
+    <h3>P5.js 库</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>函数 / 变量</th><th>功能说明</th><th>主要应用案例</th></tr></thead>
+      <tbody>
+        <tr><td><code>createCanvas()</code></td><td>创建绘图画布。</td><td>所有案例</td></tr>
+        <tr><td><code>background()</code></td><td>设置画布的背景颜色。</td><td>所有案例</td></tr>
+        <tr><td><code>rect()</code></td><td>绘制矩形。</td><td>所有案例</td></tr>
+        <tr><td><code>fill()</code> / <code>noFill()</code></td><td>设置/禁用形状的填充色。</td><td>所有案例</td></tr>
+        <tr><td><code>stroke()</code> / <code>noStroke()</code></td><td>设置/禁用形状的描边颜色。</td><td>所有案例</td></tr>
+        <tr><td><code>strokeWeight()</code></td><td>设置描边线条的粗细。</td><td>所有案例</td></tr>
+        <tr><td><code>random()</code></td><td>生成随机数，或从数组中随机选择一个元素。</td><td>所有案例</td></tr>
+        <tr><td><code>sin()</code></td><td>计算一个角度的正弦值，常用于创建 -1 到 1 的平滑周期性波动。</td><td><code>mon3.html</code>, <code>mon4.html</code></td></tr>
+        <tr><td><code>map()</code></td><td>将一个数值从一个范围线性映射到另一个范围。</td><td><code>mon4.html</code></td></tr>
+        <tr><td><code>rectMode()</code></td><td>设置矩形的绘制模式（<code>CORNER</code> 左上角或 <code>CENTER</code> 中心点）。</td><td><code>mon4.html</code></td></tr>
+        <tr><td><code>frameCount</code></td><td>内置变量，记录程序开始以来的总帧数，常作为动画的时间驱动。</td><td><code>mon3.html</code>, <code>mon4.html</code></td></tr>
+        <tr><td><code>noLoop()</code></td><td>停止 <code>draw()</code> 函数的循环执行，用于生成静态图像。</td><td><code>mon.html</code>, <code>voro.html</code></td></tr>
+        <tr><td><code>createVector()</code></td><td>创建一个二维或三维向量对象，方便进行向量运算。</td><td><code>ges.html</code>, <code>mon2.html</code></td></tr>
+        <tr><td><code>dist()</code></td><td>计算两点之间的距离。</td><td><code>ges.html</code>, <code>mon2.html</code></td></tr>
+        <tr><td><code>constrain()</code></td><td>将一个值限制在一个指定的最小值和最大值之间。</td><td><code>ges.html</code>, <code>mon2.html</code></td></tr>
+        <tr><td><code>beginShape()</code>, <code>vertex()</code>, <code>endShape()</code></td><td>用于绘制自定义的多边形。</td><td><code>ges.html</code>, <code>mon2.html</code>, <code>voro.html</code></td></tr>
+        <tr><td><code>createCapture()</code></td><td>捕获摄像头视频流。</td><td><code>ges.html</code></td></tr>
+        <tr><td><code>image()</code></td><td>在画布上绘制图像或视频帧。</td><td><code>ges.html</code></td></tr>
+        <tr><td><code>push()</code> / <code>pop()</code></td><td>保存和恢复当前的绘图状态（如坐标系变换、颜色等）。</td><td><code>ges.html</code></td></tr>
+        <tr><td><code>translate()</code></td><td>平移画布的坐标系原点。</td><td><code>ges.html</code></td></tr>
+        <tr><td><code>scale()</code></td><td>缩放画布坐标系，常用于实现镜像效果。</td><td><code>ges.html</code></td></tr>
+        <tr><td><code>ellipse()</code></td><td>绘制椭圆或圆形。</td><td><code>ges.html</code></td></tr>
+        <tr><td><code>color()</code>, <code>setAlpha()</code></td><td>创建颜色对象，并设置其透明度。</td><td><code>ges.html</code></td></tr>
+      </tbody>
+    </table></div>
+    <h3>ML5.js 库</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>函数</th><th>功能说明</th><th>主要应用案例</th></tr></thead>
+      <tbody>
+        <tr><td><code>ml5.handpose()</code></td><td>加载预训练的 Handpose 模型，用于实时手部关键点检测。</td><td><code>ges.html</code></td></tr>
+        <tr><td><code>handpose.on('predict', ...)</code></td><td>为 handpose 模型注册一个事件监听器。当模型预测出新的手部数据时，会触发回调函数。</td><td><code>ges.html</code></td></tr>
+      </tbody>
+    </table></div>
+    <h3>D3.js（v7）库</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>函数</th><th>功能说明</th><th>主要应用案例</th></tr></thead>
+      <tbody>
+        <tr><td><code>d3.Delaunay.from()</code></td><td>根据一组二维点（sites）创建一个 Delaunay 三角剖分对象。这是计算沃罗诺伊图的第一步。</td><td><code>voro.html</code></td></tr>
+        <tr><td><code>delaunay.voronoi()</code></td><td>基于 Delaunay 对象，计算出沃罗诺伊图。可以指定一个矩形边界。</td><td><code>voro.html</code></td></tr>
+        <tr><td><code>voronoi.cellPolygons()</code></td><td>返回一个迭代器，其中包含构成沃罗诺伊图的每个单元格（cell）的顶点坐标数组。</td><td><code>voro.html</code></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 5 -->
+  <section class="page" data-page="5">
+    <p class="abstract"><span class="lbl">摘要</span>本讲义提供了一套结构化的分析框架，用于系统性地解构和描述一个创意作品的美学特征与交互质感。通过一个核心的意象板表格和补充的语义解释，我们可以更精确地定义和沟通设计意图。</p>
+
+    <h2>作品意象板结构</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>维度</th><th>特征（可量化参数）</th><th>意象（具象画面）</th><th>语义（形容词）</th></tr></thead>
+      <tbody>
+        <tr><td><strong>画面</strong></td><td><ul><li>形状（圆/方/三角/不规则）</li><li>色温（暖/冷/灰度）</li><li>饱和度（高/低）</li><li>排列（网格/随机/聚集）</li></ul></td><td>生成的静态图</td><td>科技感的、精致的、有机的</td></tr>
+        <tr><td><strong>动效</strong></td><td><ul><li>缓动曲线（linear/spring/bounce）</li><li>时长（快/慢）</li><li>stagger（同步/异步/渐次）</li></ul></td><td>生成的动效录屏</td><td>轻快的、有生命的、流畅的</td></tr>
+        <tr><td><strong>交互</strong></td><td><ul><li>空间（直接/间接）</li><li>重量（强/轻）</li><li>时间（急促/持续）</li><li>流动（束缚/自由）→ 8 种力效模式</li></ul></td><td>交互录屏 + 选中的力效模式</td><td>果断的、奔放的、轻柔的</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>描述性词汇参考</h2>
+    <h3>画面</h3>
+    <ul>
+      <li><strong>形状：</strong>圆/方/三角/多边形/不规则——画面里画什么形。圆给人柔和感，方给人稳定感，三角给人方向感和张力。</li>
+      <li><strong>色温：</strong>暖色（偏红橙黄）/ 冷色（偏蓝绿紫）/ 灰度——暖色亲近、温暖，冷色理性、科技，灰度中性、冷静。</li>
+      <li><strong>饱和度：</strong>高（鲜艳浓烈）/ 低（灰调柔和）——高饱和有活力，低饱和高级、克制。</li>
+      <li><strong>排列：</strong>网格（对齐整齐）/ 随机（自由散布）/ 聚集（聚成簇）——网格有秩序感，随机有自然感，聚集有层次感和向心力。</li>
+    </ul>
+    <h3>动效</h3>
+    <ul>
+      <li><strong>缓动曲线：</strong>控制速度怎么变化——linear（从头到尾匀速，机械感）/ spring（冲过头再弹回来，像弹簧，有弹性）/ bounce（弹跳几下才停下，俏皮）。</li>
+      <li><strong>时长：</strong>一次动效跑完要多久——快（&lt;200ms，利落果断）/ 中（200–500ms，舒服自然）/ 慢（&gt;500ms，舒缓但有仪式感）。</li>
+      <li><strong>stagger：</strong>多个元素是一齐动还是一个接一个动——同步（齐步走，有力）/ 异步、渐次（像波浪，有韵律）。</li>
+    </ul>
+    <h3>交互</h3>
+    <ul>
+      <li><strong>空间：</strong>直接（走直线，目标明确）/ 间接（绕弯，试探游移）。</li>
+      <li><strong>重量：</strong>强（用力，有存在感）/ 轻（轻柔，不费力）。</li>
+      <li><strong>时间：</strong>急促（快速爆发，像点击）/ 持续（慢慢推进，像拖拽）。</li>
+      <li><strong>流动：</strong>束缚（克制可控，有节制）/ 自由（放开释放，无拘束）。</li>
+    </ul>
+    <div class="keypoint">这四个维度每个二选一，组合出来刚好 8 种基本力效模式（冲打、压动、扭动、砍动、浮动、弹动、轻敲、滑动），每种模式对应一种独特的交互质感。</div>
+
+    <h2>附录：拉班力效的八种基本动作</h2>
+    <p>交互维度的四个因子（空间、重量、时间、流动）的不同组合，会形成八种最基本的“力效动作”，它们就像动作的“基本词汇”，可以用来更精确地描述交互质感。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>动作</th><th>空间</th><th>重量</th><th>时间</th><th>流动</th><th>意象</th></tr></thead>
+      <tbody>
+        <tr><td><strong>冲打</strong> Punch</td><td>直接</td><td>强</td><td>急促</td><td>束缚</td><td>像一拳打出，果断而有目的。</td></tr>
+        <tr><td><strong>压动</strong> Press</td><td>直接</td><td>强</td><td>持续</td><td>束缚</td><td>像缓慢推墙，充满韧性和决心。</td></tr>
+        <tr><td><strong>扭动</strong> Wring</td><td>间接</td><td>强</td><td>持续</td><td>束缚</td><td>像拧毛巾，充满挣扎和煎熬感。</td></tr>
+        <tr><td><strong>砍动</strong> Chop</td><td>直接</td><td>强</td><td>急促</td><td>自由</td><td>像斧头劈柴，有力而果断。</td></tr>
+        <tr><td><strong>浮动</strong> Float</td><td>间接</td><td>轻</td><td>持续</td><td>自由</td><td>像在空中游泳，轻松而梦幻。</td></tr>
+        <tr><td><strong>弹动</strong> Dab</td><td>间接</td><td>轻</td><td>急促</td><td>自由</td><td>像用手指轻点水面，灵活而俏皮。</td></tr>
+        <tr><td><strong>轻敲</strong> Flick</td><td>直接</td><td>轻</td><td>急促</td><td>自由</td><td>像弹掉灰尘，快速而轻巧。</td></tr>
+        <tr><td><strong>滑动</strong> Glide</td><td>直接</td><td>轻</td><td>持续</td><td>束缚</td><td>像滑冰，平稳而流畅。</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 6 -->
+  <section class="page" data-page="6">
+    <p class="abstract"><span class="lbl">摘要</span>在本次课程中，我们主要使用 JavaScript 及其库 P5.js 进行图形编程。JavaScript 因其在浏览器中的原生支持而具有无与伦比的<strong>发布便利性</strong>。然而，在更广阔的创意编程领域，多种编程语言都扮演着重要角色，它们各自在性能、平台、生态和应用场景上具有不同优势。</p>
+    <div class="keypoint"><span class="lbl">核心观点</span>编程语言是实现创意的工具。选择哪种语言，取决于项目的具体需求，如<strong>性能要求、目标平台、交互方式和开发效率</strong>。</div>
+
+    <h2>JavaScript（P5.js / three.js）— Web 的通用语言</h2>
+    <h3>特点</h3>
+    <ul>
+      <li><strong>平台：</strong>浏览器。这是其最大优势，作品可以轻松通过一个链接分享给任何人，无需安装。</li>
+      <li><strong>开发体验：</strong>解释型语言，无需编译，修改代码后刷新浏览器即可看到结果，开发迭代速度快。生态系统（如 P5.js）对初学者极为友好。</li>
+      <li><strong>性能：</strong>现代 JavaScript 引擎（如 V8）性能强大，但与原生语言相比，在处理大规模计算和渲染时仍有差距。WebGL 技术使其具备了直接访问 GPU 的能力，极大地提升了图形性能。</li>
+    </ul>
+    <h3>在图形编程中的作用</h3>
+    <p>JavaScript 是<strong>交互式 Web 图形</strong>和<strong>数据可视化</strong>的首选。通过 P5.js，可以快速实现 2D 创意图形和简单交互。结合 three.js，可以构建复杂的 Web 3D 场景。配合 ml5.js，可以轻松实现基于 AI 的交互艺术。</p>
+    <p><strong>优势领域：</strong>网页交互艺术、在线数据可视化、生成艺术作品的在线展示、WebXR（VR/AR）。</p>
+
+    <h2>C++（Cinder / openFrameworks）— 原生性能的王者</h2>
+    <h3>特点</h3>
+    <ul>
+      <li><strong>平台：</strong>桌面应用（Windows, macOS, Linux）。编译为原生可执行文件，不依赖浏览器。</li>
+      <li><strong>开发体验：</strong>编译型语言，需要配置复杂的开发环境（编译器、依赖库等）。代码修改后需要重新编译才能运行，开发周期相对较长。</li>
+      <li><strong>性能：</strong><strong>性能极高</strong>。可以直接操作内存，精细控制硬件资源，是处理大规模、高性能图形计算的理想选择。</li>
+    </ul>
+    <h3>在图形编程中的作用</h3>
+    <p>C++ 是专业图形领域（如游戏引擎、VFX）的基石。在创意编程中，通过 <strong>Cinder</strong> 和 <strong>openFrameworks</strong> 这两个框架，开发者可以用相对简洁的语法来驾驭 C++ 的强大性能。</p>
+    <p><strong>优势领域：</strong>大型交互装置、实时音视频处理、高精度物理模拟、需要极限性能的实时渲染、计算机视觉算法开发。</p>
+
+    <h2>Python（Processing.py / Pycairo）— 数据的挚友与快速原型工具</h2>
+    <h3>特点</h3>
+    <ul>
+      <li><strong>平台：</strong>跨平台桌面应用，也可用于后端脚本。</li>
+      <li><strong>开发体验：</strong>语法简洁清晰，被誉为“可执行的伪代码”。拥有海量的科学计算、数据分析和机器学习库（如 NumPy, Pandas, TensorFlow/PyTorch）。</li>
+      <li><strong>性能：</strong>解释型语言，原生 Python 的执行速度较慢。但其核心库（如 NumPy）通常由 C/C++ 编写，因此在进行大规模数据运算时性能很高。</li>
+    </ul>
+    <h3>在图形编程中的作用</h3>
+    <p>Python 在创意编程中通常不用于实时、高帧率的交互，而是更多地扮演<strong>数据驱动的生成器</strong>和<strong>离线渲染工具</strong>的角色。</p>
+    <ul>
+      <li><strong>数据艺术：</strong>利用强大的数据处理库分析数据，然后通过 Matplotlib, Seaborn 或 Pycairo 等库将结果可视化为静态图像或动画序列。</li>
+      <li><strong>算法原型验证：</strong>快速实现复杂的生成算法（如分形、L-系统），并生成静态图像。</li>
+      <li><strong>AI 艺术：</strong>作为 Stable Diffusion, Midjourney 等 AI 模型的胶水语言，用于生成和后处理 AI 图像。</li>
+      <li><strong>Processing 的 Python 模式：</strong>允许在 Processing 开发环境中使用 Python 语法进行创意编程。</li>
+    </ul>
+
+    <h2>R 语言（ggplot2）— 统计图形的基石</h2>
+    <h3>特点</h3>
+    <ul>
+      <li><strong>平台：</strong>主要在桌面（如 RStudio IDE）和服务器环境中运行。</li>
+      <li><strong>开发体验：</strong>专为数据分析设计，语法高度面向向量和数据框操作。拥有全球最大的统计软件包仓库 CRAN。其核心库 <code>ggplot2</code> 提供了基于“图形语法”的声明式绘图方式。</li>
+      <li><strong>性能：</strong>核心运算速度依赖于其 C/Fortran 底层。不适用于实时动画，但对于从海量数据中生成复杂的静态统计图表，效率极高。</li>
+    </ul>
+    <h3>在图形编程中的作用</h3>
+    <p>R 语言在图形编程中的角色高度专一：<strong>生成具有统计学意义的、出版物级别的图表</strong>。它不追求逐帧绘制的动画，而是通过简洁的代码，将数据直接转换为信息密度极高的可视化作品。</p>
+    <ul>
+      <li><strong>探索性数据分析（EDA）：</strong>快速生成多种图表以洞察数据模式。</li>
+      <li><strong>学术与商业报告：</strong>制作符合学术规范、可精细定制的统计图表（散点图、箱线图、热力图等）。</li>
+      <li><strong>交互式 Web 应用（通过 Shiny 包）：</strong>构建数据驱动的仪表盘和 Web 应用，虽然有交互，但其模式是响应式而非实时渲染。</li>
+    </ul>
+
+    <h2>GLSL — GPU 的专属语言</h2>
+    <h3>特点</h3>
+    <ul>
+      <li><strong>平台：</strong>在 GPU 上运行。它不是一种独立的编程语言，而是必须嵌入到宿主应用（如使用 JavaScript/C++ 编写的应用）中。</li>
+      <li><strong>开发体验：</strong>语法类似 C 语言，但非常特殊。其编程模型是<strong>大规模并行</strong>的，每个像素或顶点都独立执行同一段代码，思考方式与传统 CPU 编程完全不同。调试困难。</li>
+      <li><strong>性能：</strong><strong>极致的并行计算性能</strong>。专门为图形渲染和并行计算设计。</li>
+    </ul>
+    <h3>在图形编程中的作用</h3>
+    <p>GLSL 是编写<strong>着色器（Shaders）</strong>的语言。在现代图形管线中，开发者可以编写自定义的顶点着色器（决定顶点位置）和片元着色器（决定像素颜色）。这赋予了开发者对渲染过程像素级别的完全控制。</p>
+    <ul>
+      <li><strong>程序化纹理与材质：</strong>创建动态的、数学生成的纹理，如水波、火焰、云雾。</li>
+      <li><strong>光照与后期处理：</strong>实现复杂的光照模型和电影级的后期效果（如景深、辉光、色彩校正）。</li>
+      <li><strong>分形与噪声生成：</strong>在 GPU 上高效生成复杂的数学图案，如 Mandelbrot 集、柏林噪声。</li>
+      <li><strong>粒子系统：</strong>在 GPU 上模拟和渲染数百万个粒子，CPU 难以企及。</li>
+    </ul>
+
+    <h2>总结对比</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>语言 / 框架</th><th>核心优势</th><th>主要平台</th><th>典型应用场景</th></tr></thead>
+      <tbody>
+        <tr><td><strong>JavaScript (P5.js)</strong></td><td>发布便捷、快速迭代、社区友好</td><td>Web 浏览器</td><td>网页交互艺术、在线数据可视化、教育入门</td></tr>
+        <tr><td><strong>C++ (openFrameworks)</strong></td><td>极致的原生性能、底层硬件控制</td><td>桌面原生应用</td><td>大型交互装置、实时高强度计算、专业图形应用</td></tr>
+        <tr><td><strong>Python</strong></td><td>语法简洁、强大的数据和 AI 生态</td><td>桌面 / 服务器</td><td>数据艺术、算法原型、AI 生成、离线渲染</td></tr>
+        <tr><td><strong>R (ggplot2)</strong></td><td>顶级的统计可视化、图形语法</td><td>桌面 / 服务器</td><td>学术图表、数据科学报告、探索性数据分析</td></tr>
+        <tr><td><strong>GLSL (着色器)</strong></td><td>大规模并行计算、像素级渲染控制</td><td>GPU（嵌入在 JS/C++ 应用中）</td><td>程序化纹理、后期特效、大规模粒子系统、分形艺术</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 7 -->
+  <section class="page" data-page="7">
+    <p class="abstract"><span class="lbl">摘要</span>我们已经学习了生成算法、物理模拟、手势交互等多个技术模块。本讲义将以“手势驱动动态蒙德里安”项目为例，对其代码进行<strong>分层解析</strong>。我们不再关注单个函数的功能，而是聚焦于整个程序是如何由多个职责明确的、相互协作的<strong>功能层</strong>构成的。</p>
+    <div class="keypoint"><span class="lbl">核心思想</span>将一个复杂的程序视为一个分层的系统。每一层都专注于完成一项特定任务，并为其上一层提供服务或从其下一层获取数据。这种思维方式有助于理解和构建大型项目。</div>
+
+    <h2>第一层：基础环境层（HTML &amp; 库加载）</h2>
+    <p><strong>核心职责：</strong>构建程序运行所需的最底层环境，加载所有必要的工具和库。</p>
+<pre><code>&lt;!-- index.html --&gt;
+&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"&gt;&lt;/script&gt;
+&lt;script src="https://unpkg.com/ml5@0.7.1/dist/ml5.min.js"&gt;&lt;/script&gt;
+&lt;script src="sketch.js"&gt;&lt;/script&gt;</code></pre>
+    <p><strong>工作流程：</strong>浏览器首先加载 <code>p5.js</code>（提供绘图和交互基础），然后加载 <code>ml5.js</code>（提供机器学习能力），最后加载我们自己的 <code>sketch.js</code> 脚本，程序正式开始执行。</p>
+    <p><strong>与其他层的关系：</strong>此层是所有其他层的基础。它为后续所有 JavaScript 代码提供了可用的函数和对象（如 <code>p5</code>, <code>ml5</code>）。</p>
+
+    <h2>第二层：静态生成层（Generative Layer）</h2>
+    <p><strong>核心职责：</strong>在程序启动时，通过算法<strong>一次性</strong>生成艺术品的基础结构。</p>
+<pre><code>// sketch.js - 在 setup() 函数中
+generateMondrianTopology();</code></pre>
+    <p><strong>工作流程：</strong><code>setup()</code> 函数调用 <code>generateMondrianTopology()</code>，该函数内部执行蒙德里安分割算法，并最终调用 <code>extractGraphFromRects()</code>。这个过程的最终产物是三个全局数组：<code>nodes</code>, <code>edges</code>, 和 <code>polygons</code>。</p>
+    <p><strong>与其他层的关系：</strong>此层是“创世”层。它生成的 <code>nodes</code> 和 <code>edges</code> 数据，将作为<strong>第三层（物理层）</strong>的输入和工作基础。</p>
+
+    <h2>第三层：物理模拟层（Physics Layer）</h2>
+    <p><strong>核心职责：</strong>赋予静态结构以动态行为。它是一个持续运行的循环，根据预设的物理规则（弹簧力、排斥力）更新系统中所有节点的位置和速度。</p>
+<pre><code>// sketch.js - 在 draw() 函数中
+applyForces();
+updatePositions();</code></pre>
+    <p><strong>工作流程：</strong>在每一帧的 <code>draw()</code> 循环中，首先调用 <code>applyForces()</code> 计算所有节点受到的合力，然后调用 <code>updatePositions()</code> 根据该力更新节点的速度和位置。</p>
+    <p><strong>与其他层的关系：</strong>此层是动态系统的核心。它从<strong>第二层</strong>获取初始结构，并接收来自<strong>第五层（交互逻辑层）</strong>的外部作用力。它计算出的最终节点位置，将作为<strong>第六层（渲染层）</strong>的绘图依据。</p>
+
+    <h2>第四层：外部感知层（Perception Layer）</h2>
+    <p><strong>核心职责：</strong>感知外部世界（用户的物理行为），并将其转化为程序可用的数据。</p>
+<pre><code>// sketch.js
+video = createCapture(VIDEO);
+handpose = ml5.handpose(video, modelReady);
+handpose.on('predict', results =&gt; {
+  hands = results; // 将感知数据存入全局变量
+});</code></pre>
+    <p><strong>工作流程：</strong><code>ml5.js</code> 的 <code>handpose</code> 模型在后台持续对（隐藏的）摄像头视频流进行分析。一旦检测到手，它会自动触发一个回调函数，并将包含所有手部关键点坐标的 <code>results</code> 对象传递过来。我们的代码将这个数据存储在全局变量 <code>hands</code> 中。</p>
+    <p><strong>与其他层的关系：</strong>此层是连接物理世界和数字世界的桥梁。它是一个独立运行的“传感器”，其唯一的任务就是不断更新 <code>hands</code> 数组。这个数组将作为<strong>第五层（交互逻辑层）</strong>的输入数据。</p>
+
+    <h2>第五层：交互逻辑层（Interaction Logic Layer）</h2>
+    <p><strong>核心职责：</strong>将感知到的数据（手的位置）转化为对系统内部状态的具体影响（一个力）。</p>
+<pre><code>// sketch.js - 在 draw() 函数中
+applyHandForces();
+
+// applyHandForces() 函数内部
+const interactionX = width - indexFingerTip[0];
+// ...
+node.fx += vec.x * forceMag; // 修改节点的受力
+node.fy += vec.y * forceMag;</code></pre>
+    <p><strong>工作流程：</strong>在每一帧的 <code>draw()</code> 循环中，<code>applyHandForces()</code> 函数会读取 <code>hands</code> 数组中的数据。如果检测到手，它会计算食指指尖与各个节点的距离，并对足够近的节点施加一个排斥力（通过修改节点的 <code>fx</code> 和 <code>fy</code> 属性）。</p>
+    <p><strong>与其他层的关系：</strong>此层是“大脑”的决策部分。它接收来自<strong>第四层</strong>的感知数据，然后对<strong>第三层（物理层）</strong>中的对象施加影响。这是实现“交互”的关键。</p>
+
+    <h2>第六层：视觉渲染层（Rendering Layer）</h2>
+    <p><strong>核心职责：</strong>将系统当前的所有内部状态（节点位置、手部关键点）以视觉形式绘制到屏幕上。</p>
+<pre><code>// sketch.js - 在 draw() 函数中
+background(51);
+renderDistortedGrid();
+drawHands();</code></pre>
+    <p><strong>工作流程：</strong>在 <code>draw()</code> 循环的最后，程序首先清空画布，然后调用 <code>renderDistortedGrid()</code>，该函数读取所有节点的最新位置来绘制扭曲的网格。最后，调用 <code>drawHands()</code> 绘制手部关键点，提供视觉反馈。</p>
+    <p><strong>与其他层的关系：</strong>此层是所有工作的最终呈现。它读取来自<strong>第三层</strong>（节点位置）和<strong>第四层</strong>（手部数据）的信息，并将它们转化为用户能看到的像素。</p>
+
+    <h2>数据流与层级关系图</h2>
+<pre>[外部世界]
+    |
+    v (摄像头)
++---------------------------------+
+| 第四层：外部感知层 (ml5.js)       |
+|   - 功能: 捕获手势, 更新 hands    |
++---------------------------------+
+    |
+    v (hands 数组)
++---------------------------------+      +----------------------------------+
+| 第五层：交互逻辑层 (apply...)     |-----&gt;| 第三层：物理模拟层 (apply/update) |
+|   - 功能: 计算手势产生的力         |      |   - 输入: 初始结构, 外部力         |
++---------------------------------+      |   - 功能: 更新节点位置(x,y)        |
+                                         |   - 依赖: 第二层 (初始结构)        |
+                                         +----------------------------------+
+                                             ^                  |
+                                             | (初始 nodes,     | (最终 x, y)
+                                             |  edges)          v
++---------------------------------+      +----------------------------------+
+| 第二层：静态生成层 (generate...)  |-----&gt;| 第六层：视觉渲染层 (render/draw)  |
+|   - 功能: 创建初始结构(拓扑)       |      |   - 功能: 绘制所有视觉元素         |
++---------------------------------+      +----------------------------------+
+                                                       |
+                                                       v (像素)
+                                                    [屏幕]</pre>
+    <p class="caption">图 1　六层架构的数据流向</p>
+  </section>
+
+  <!-- 8 -->
+  <section class="page" data-page="8">
+    <p class="abstract"><span class="lbl">摘要</span>在前面的课程中，我们一直在 P5.js Web Editor 等在线网页沙箱中编写创意代码。然而，当项目需要拆分多个文件、调用本地设计资产、或让 AI 理解整个项目的全局架构时，网页沙箱便会显得力不从心。本讲义将带你完成从“浏览器在线练习”到“桌面端 AI 集成开发环境（IDE）”的平滑升级。</p>
+    <div class="keypoint"><span class="lbl">核心观点</span>更换编辑器不是为了学习复杂的计算机指令，而是为了给 AI 提供一个能“看见全局文件”的桌面工作室。掌握本地 AI 编辑器，是迈向工程化创作（L5）的第一步。</div>
+
+    <h2>为什么要离开网页沙箱？</h2>
+    <p>你可以把 <strong>P5.js Web Editor</strong> 想象成便利店买来的“便携素描本”，随时打开就能画；而本地 AI 编辑器（如 <strong>Trae</strong> 或 <strong>VS Code</strong>）则是配备了资料架、灯光台和助手的“专业设计工作室”。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>对比维度</th><th>在线网页沙箱（P5.js Web Editor）</th><th>本地 AI 编辑器（Trae / VS Code）</th></tr></thead>
+      <tbody>
+        <tr><td><strong>文件管理</strong></td><td>适合单文件小草图，多文件切换繁琐</td><td>直接管理电脑本地文件夹，清晰展示多层级目录树</td></tr>
+        <tr><td><strong>AI 协作深度</strong></td><td>需手动复制粘贴代码到外部网页对话框</td><td><strong>AI 内置在侧边栏</strong>，可直接读取并修改本地多个文件</td></tr>
+        <tr><td><strong>安全与备份</strong></td><td>依赖网络与浏览器缓存，改乱后难以回溯</td><td>文件保存在本地硬盘，支持专业级“时光机”版本回滚</td></tr>
+        <tr><td><strong>外部连接能力</strong></td><td>封闭环境，无法连接本地设计软件</td><td>可通过插件与 MCP 协议直接读取 Figma 设计稿等外部工具</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>三步搭建本地 Vibe Coding 工作台</h2>
+    <p>目前主流的 AI 编辑器在底层逻辑上高度一致。本课程推荐安装 <strong>Trae</strong>（原生内置 AI 助手，对新手极其友好）或 <strong>VS Code</strong>（行业标准编辑器，配合 Copilot / Cline 插件使用）。</p>
+    <h3>安装 AI 编辑器</h3>
+    <ul>
+      <li><strong>Trae 用户：</strong>前往官网（trae.ai 或 trae.com.cn）下载对应系统的安装包，直接安装并登录账号即可获得内置 AI 对话能力。</li>
+      <li><strong>VS Code 用户：</strong>前往官网（code.visualstudio.com）安装，随后在左侧“扩展（Extensions）”商店搜索并安装 <strong>GitHub Copilot</strong> 或 <strong>Cline</strong> 插件。</li>
+    </ul>
+    <h3>安装 Git 基础引擎（只需装一次）</h3>
+    <p>为了在下一讲启用代码“时光机”功能，我们需要在电脑底层安装 <strong>Git</strong>。你不需要学习任何黑框命令行，只需安装它让编辑器能够调用即可：</p>
+    <ul>
+      <li><strong>Windows 用户：</strong>前往 <code>git-scm.com</code> 下载安装包，安装过程中一路点击 <strong>Next</strong> 保持默认设置即可。</li>
+      <li><strong>macOS 用户：</strong>打开系统自带的“终端（Terminal）”应用，输入 <code>git --version</code> 并回车；若未安装，系统会自动弹窗引导你点击一键安装。</li>
+    </ul>
+    <h3>安装实时预览插件（Live Server）</h3>
+    <p>在本地双击打开 <code>index.html</code> 时，浏览器出于安全限制会<strong>拦截摄像头调用（ml5.js）和外部图片加载</strong>（即常见的 CORS 跨域报错）。我们必须通过本地服务器来预览作品：</p>
+    <ul>
+      <li>在 Trae 或 VS Code 左侧栏点击 <strong>扩展图标（四个小方块）</strong>。</li>
+      <li>搜索 <strong><code>Live Server</code></strong>（作者为 Ritwick Dey）并点击安装。</li>
+      <li>安装后，编辑器右下角会出现 <strong><code>Go Live</code></strong> 按钮。点击它，浏览器会自动打开 <code>http://127.0.0.1:5500</code> 预览你的作品，且每次保存代码都会自动刷新画面。</li>
+    </ul>
+
+    <h2>像熟悉设计软件一样认识 IDE 界面</h2>
+    <p>无论你打开 Trae 还是 VS Code，它们的界面布局都遵循相同的设计逻辑，可分为四个核心区域：</p>
+    <ul>
+      <li><strong>左侧资源管理器（图层面板）：</strong>显示当前项目文件夹里的所有文件（如 <code>index.html</code>、<code>sketch.js</code>）以及源代码管理（版本快照）图标。</li>
+      <li><strong>中央编辑区（画布区）：</strong>展示和编辑具体代码文本的地方，支持多标签页并排分屏对比。</li>
+      <li><strong>右侧 AI 助手栏（设计副驾驶）：</strong>你与 AI 沟通的核心窗口。在这里用自然语言下达修改指令，AI 会直接在中央画布区为你生成或修改代码。</li>
+      <li><strong>底部控制台（状态检查器）：</strong>相当于浏览器的“开发者工具（Console）”，用于查看运行报错信息或运行状态。</li>
+    </ul>
+
+    <h2>标准本地项目文件夹结构</h2>
+    <p>在电脑桌面或文稿中新建一个英文命名的文件夹（例如 <code>mondrian-gesture</code>），在编辑器中点击 <strong>“打开文件夹（Open Folder）”</strong>，并按以下结构组织文件：</p>
+<pre>mondrian-gesture/     # 项目根目录（切勿使用中文或特殊符号命名）
+├── index.html        # 入口文件：负责引入 P5.js、ml5.js 等外部库
+├── style.css         # 样式文件：控制画布居中、消除浏览器默认白边
+├── sketch.js         # 核心脚本：编写 setup() 与 draw() 创意逻辑
+└── assets/           # 资产文件夹：统一存放图片、字体、音效文件</pre>
+    <p><strong>操作验证：</strong>将你之前在网页版写好的蒙德里安代码分别粘贴进这几个文件中，点击编辑器右下角的 <strong><code>Go Live</code></strong>，确认浏览器中能正常弹出画面且摄像头权限正常开启，即代表本地工作台搭建成功！</p>
+  </section>
+
+  <!-- 9 -->
+  <section class="page" data-page="9">
+    <p class="abstract"><span class="lbl">摘要</span>在 Vibe Coding 过程中，初学者最常遇到的困境是“越改越崩”：当程序已经实现了 80% 的完美效果，你让 AI 再加一个粒子拖尾，结果整个画面突然白屏报错，甚至连原本正常的交互也一起被破坏了。本讲义将教你用工程化的方法建立安全网，彻底告别手动复制 <code>作品_最终版_v3_真的不改了</code> 文件夹的混乱时代。</p>
+    <div class="keypoint"><span class="lbl">核心观点</span>工程化安全网由两部分组成：用 <strong>Git 版本控制</strong>锁定每一个正常运行的进度节点，用 <strong>多文件模块化拆分</strong>隔离风险，确保 AI 每次修改都精准可控。</div>
+
+    <h2>代码世界的“历史记录面板”：Git 可视化操作</h2>
+    <p><strong>设计隐喻（Artboard Snapshots）：</strong>你可以把 <strong>Git</strong> 理解为 Photoshop 的“历史记录面板”或 Figma 的“版本历史（Version History）”。它不会占满你的硬盘复制几十个完整文件夹，而是像拍快照一样，精准记录每次你对代码做了哪些增删。</p>
+    <p>你完全不需要打开黑框输入复杂的 Git 命令行，在 <strong>Trae 或 VS Code 的左侧边栏</strong>，点击带有分叉树状的 <strong>“源代码管理（Source Control）”</strong>图标，只需用鼠标掌握三个核心动作：</p>
+    <div class="tbl"><table>
+      <thead><tr><th>核心动作</th><th>设计类比</th><th>IDE 侧边栏可视化操作步骤</th><th>使用时机</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Commit</strong>（提交快照）</td><td>保存一个命名的历史版本节点</td><td>在上方输入框写一句人话（如“手势识别已跑通”），点击蓝色的 <strong>“提交（Commit）”</strong>按钮。</td><td><strong>每当 AI 成功跑通一个小功能后，立刻执行！</strong></td></tr>
+        <tr><td><strong>Discard</strong>（时光倒流）</td><td>一键撤销自上次保存后的所有乱改</td><td>在“更改”列表中右键点击被改坏的文件，选择 <strong>“放弃更改（Discard Changes）”</strong>。</td><td>当 AI 连续两次没修好报错、画面彻底白屏崩溃时。</td></tr>
+        <tr><td><strong>Branch</strong>（平行画布）</td><td>复制一份独立页面做大胆风格实验</td><td>点击编辑器左下角的主分支名称（如 <code>main</code>），选择 <strong>“创建新分支”</strong>并命名（如 <code>test-3d</code>）。</td><td>想尝试高风险的新视觉效果，又怕破坏现有稳定版本时。</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>告别“巨无霸单文件”：多文件模块化拆分</h2>
+    <p>为什么代码写到 500 行以后，AI 改代码就容易顾此失彼？因为所有代码都挤在同一个 <code>sketch.js</code> 里，AI 在修改渲染颜色时，不小心误删了上面的物理引擎变量。</p>
+    <p>结合我们在<a role="button" tabindex="0" data-go="7">第 7 讲学过的“六层架构”</a>，我们可以把代码按职责拆分成多个独立的 JS 文件，让每个文件只负责一件事：</p>
+<pre>mondrian-gesture/
+├── index.html          # 入口文件：负责按顺序引入下方所有拆分后的 JS 文件
+├── style.css
+└── src/                # 源代码文件夹（按功能层拆分）
+    ├── topology.js     # 第二层：负责蒙德里安矩形分割与图结构生成
+    ├── physics.js      # 第三层：负责弹簧力、排斥力与节点位置更新
+    ├── handpose.js     # 第四、五层：负责摄像头与手势排斥力计算
+    └── sketch.js       # 总指挥与第六层：仅保留 setup()、draw() 主循环与画面绘制</pre>
+    <div class="keypoint"><span class="lbl">关键防踩坑</span><code>index.html</code> 的脚本加载顺序口诀：浏览器是严格按照从上到下的顺序读取 <code>index.html</code> 的。拆分文件后，必须遵循<strong>“先外部库 → 再底层工具模块 → 最后总指挥 <code>sketch.js</code>”</strong>的顺序引入。如果把 <code>sketch.js</code> 写在最前面，浏览器就会报错 <code>... is not defined</code>（找不到工具函数）。</div>
+<pre><code>&lt;!-- index.html 正确引入顺序示例 --&gt;
+&lt;body&gt;
+  &lt;!-- 1. 先加载外部库 --&gt;
+  &lt;script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"&gt;&lt;/script&gt;
+  &lt;script src="https://unpkg.com/ml5@0.7.1/dist/ml5.min.js"&gt;&lt;/script&gt;
+
+  &lt;!-- 2. 再加载拆分的底层模块 --&gt;
+  &lt;script src="src/topology.js"&gt;&lt;/script&gt;
+  &lt;script src="src/physics.js"&gt;&lt;/script&gt;
+  &lt;script src="src/handpose.js"&gt;&lt;/script&gt;
+
+  &lt;!-- 3. 最后加载主程序总指挥 --&gt;
+  &lt;script src="src/sketch.js"&gt;&lt;/script&gt;
+&lt;/body&gt;</code></pre>
+    <p><strong>拆分后的巨大优势：</strong>以后你想调整手势灵敏度，只需在对话中对 AI 说：<em>“请只修改 <code>@handpose.js</code> 中的排斥力参数，不要动其他文件。”</em>这样就从物理上杜绝了 AI 误伤其他模块的可能性。</p>
+
+    <h2>云端备份与一键发布作品集（GitHub）</h2>
+    <p>本地快照保护的是你的电脑，而 <strong>GitHub</strong> 则是代码界的“云端作品集（类似于代码版的 Behance）”。</p>
+    <ul>
+      <li><strong>一键上云：</strong>注册免费的 GitHub 账号后，在 Trae 或 VS Code 的源代码管理面板中点击 <strong>“发布分支（Publish Branch）”</strong>，你的整个项目就会自动同步到云端私有或公开仓库中，换电脑也能随时下载继续做。</li>
+      <li><strong>生成在线分享链接（GitHub Pages）：</strong>在你的 GitHub 仓库网页中，进入 <code>Settings → Pages</code>，将 Source 设为 <code>main</code> 分支并保存。一分钟后，GitHub 会为你生成一个免费的专属网址（如 <code>https://你的用户名.github.io/项目名</code>），你可以直接把这个链接发给老师、同学或放进你的个人作品集里，任何人在手机或电脑浏览器打开就能直接体验你的交互作品。</li>
+    </ul>
+  </section>
+
+  <!-- 10 -->
+  <section class="page" data-page="10">
+    <p class="abstract"><span class="lbl">摘要</span>当你搭建好了本地工作台（第 8 讲）并拥有了版本安全网（第 9 讲），你就已经具备了构建复杂交互系统的硬件条件。而在生产级工程生态（L5）中，真正决定作品上限的，是你如何向 AI 传达设计意图。本讲义将介绍现代 AI 工程的三大核心协议：<strong>Spec（规格文档）</strong>、<strong>Rules &amp; Skills（规则与技能）</strong>以及 <strong>MCP（模型上下文协议）</strong>。</p>
+    <div class="keypoint"><span class="lbl">核心观点</span>在 L5 阶段，设计师不再通过零散的聊天框“挤牙膏式”地指挥 AI，而是通过建立<strong>项目规格书、行为准则和跨软件数据接口</strong>，让 AI 像一名熟读设计规范的资深工程师一样稳定输出。</div>
+
+    <h2>给 AI 一份永久记忆：Spec（规格文档驱动开发）</h2>
+    <p>在长对话中，AI 经常会“忘记”你最初设定的配色方案、画布比例或交互手感。解决办法非常简单：把我们在<a role="button" tabindex="0" data-go="5">第 5 讲学过的“创意作品意象板”</a>正式写进项目根目录下的 <code>SPEC.md</code> 文件中。</p>
+    <p>每次让 AI 开发新功能前，只需在对话框中输入 <code>@SPEC.md</code>，AI 就会先阅读这份“产品设计说明书”再动笔写代码：</p>
+<pre># SPEC.md —— 交互作品设计规格说明书
+
+## 1. 画面美学 (Visual)
+- 画布尺寸：全屏自适应 (windowWidth, windowHeight)
+- 色彩系统：高饱和度蒙德里安原色 (#E63946, #F4A261, #1D3557)，背景为深炭灰 (#1A1A1A)
+- 图形语言：由直线切割的矩形网格，顶点受物理力场影响产生有机微颤
+
+## 2. 动效质感 (Motion)
+- 缓动曲线：Spring 弹簧物理模型，阻尼系数 DAMPING = 0.92，具有轻微过冲回弹感
+- 节奏：非同步渐次响应（Stagger），距离交互点越近的节点越先启动
+
+## 3. 交互力效 (Interaction - Laban Effort)
+- 交互方式：通过摄像头识别食指指尖坐标进行排斥互动
+- 拉班力效定位：轻敲 (Flick) 与 滑动 (Glide) 结合 —— 直接、轻柔、响应迅速且可控</pre>
+
+    <h2>给 AI 注入专业灵魂：Rules 与 Skills</h2>
+    <p>如果说 <code>SPEC.md</code> 规定了“这次要做什么作品”，那么 <strong>Rules（项目规则）</strong>和 <strong>Skills（领域技能包）</strong>则规定了“AI 必须遵守的通用工作习惯”。</p>
+    <ul>
+      <li><strong>项目规则（Rules）：</strong>在项目根目录创建规则文件（Trae 中为 <code>.trae/rules/project.md</code>，VS Code Copilot 中为 <code>.github/copilot-instructions.md</code>，Cursor 中为 <code>.cursorrules</code>）。AI 每次回答前都会自动加载它，无需你每次提醒。</li>
+      <li><strong>领域技能（Skills）：</strong>现代 AI 编辑器支持加载标准化的 <code>SKILL.md</code> 技能包（例如“P5.js 性能优化技能”或“设计美学审查技能”），让 AI 在特定任务上调用专业工作流。</li>
+    </ul>
+<pre># 规则文件示例 (.trae/rules/project.md)
+1. 架构规范：严格遵守关注点分离，物理计算必须写在 physics.js，严禁把所有代码堆进 sketch.js。
+2. 性能优化：在 draw() 循环中禁止使用 createVector() 频繁创建新对象，避免画面掉帧。
+3. 沟通习惯：每次修改代码前，先用 3 句话向我解释你的修改方案，确认后再动手修改文件。</pre>
+
+    <h2>打通设计软件的数据线：MCP（模型上下文协议）<em>［高阶拓展］</em></h2>
+    <p><strong>设计隐喻（AI 时代的 USB-C 接口）：</strong><strong>MCP（Model Context Protocol）</strong>就像一根通用的数据线，允许 AI 编辑器直接读取外部设计软件和浏览器的实时状态，减少人工搬运信息的损耗。</p>
+    <ul>
+      <li><strong>连接 Figma MCP：</strong>在 Trae 或 VS Code 的 MCP 设置面板中配置 Figma Token 后，复制 Figma 画板链接发给 AI，AI 即可自动读取图层结构、精确间距与色值，1:1 还原前端控制面板。</li>
+      <li><strong>连接浏览器调试 MCP（Browser / Playwright MCP）：</strong>AI 可在后台自动打开浏览器检查画面，一旦控制台出现红色报错，AI 会自己读取报错日志并修复。</li>
+    </ul>
+    <div class="keypoint"><span class="lbl">零配置轻量替代方案</span>如果你在配置 MCP 环境变量时遇到困难，完全不需要卡在这里！你可以直接使用<strong>“视觉直传法”</strong>：在 Figma 中选中你的控制面板画板按 <code>Cmd/Ctrl + Shift + C</code> 复制高清截图，直接粘贴到 Trae / VS Code 的 AI 对话框里，再顺手复制 Figma 右侧 Inspect 面板里的 CSS 色值与字号贴进去，同样能实现极高精度的界面还原。</div>
+
+    <h2>终极总结：L1–L4 原型模式 vs. L5 工程系统模式</h2>
+    <div class="keypoint"><span class="lbl">L5 黄金开发闭环</span>写规格（SPEC.md）→ 拍快照（Commit）→ 分模块让 AI 生成 → 预览测试 → 确认无误再拍快照</div>
+    <div class="tbl"><table>
+      <thead><tr><th>工作维度</th><th>L1–L4 创意原型探索模式</th><th>L5 生产级工程系统模式</th></tr></thead>
+      <tbody>
+        <tr><td><strong>开发工具</strong></td><td>浏览器在线沙箱（单文件）</td><td>本地 AI 编辑器 Trae / VS Code（多文件目录树）</td></tr>
+        <tr><td><strong>防崩溃机制</strong></td><td>手动复制文件夹备份，改乱后难以恢复</td><td><strong>Git 可视化快照</strong>，随时一键时光倒流或开分支实验</td></tr>
+        <tr><td><strong>给 AI 下指令</strong></td><td>在对话框里临时口头描述，长对话易失忆</td><td>通过 <code>SPEC.md</code> 固化意象板，用 <code>Rules/Skills</code> 锁定规范</td></tr>
+        <tr><td><strong>跨软件协作</strong></td><td>凭感觉口头描述界面布局和报错现象</td><td>通过 <strong>MCP 协议</strong>或<strong>截图 + CSS 直传</strong>精准同步设计稿</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 11 附录 -->
+  <section class="page" data-page="11">
+    <p class="abstract"><span class="lbl">摘要</span>当你从网页沙箱迁移到本地 AI 编辑器并开始构建多文件项目时，遇到页面白屏或报错非常正常。请先在浏览器画面上点击右键 → <strong>“检查（Inspect）”</strong> → 切换到 <strong>“控制台（Console）”</strong>查看红色英文报错，然后对照下表一秒排雷。</p>
+
+    <h2>浏览器控制台（Console）三大经典报错翻译表</h2>
+    <div class="tbl"><table>
+      <thead><tr><th style="width:28%">红色报错关键词</th><th style="width:32%">大白话原因诊断</th><th>一键修复动作</th></tr></thead>
+      <tbody>
+        <tr><td><code>Access to ... blocked by CORS policy</code></td><td><strong>安全拦截报错：</strong>你直接双击打开了电脑里的 <code>index.html</code> 文件，浏览器禁止加载摄像头或本地图片。</td><td>关闭该网页标签，回到 Trae / VS Code 点击右下角的 <strong><code>Go Live</code></strong> 按钮，通过 <code>127.0.0.1:5500</code> 网址重新打开。</td></tr>
+        <tr><td><code>ReferenceError: xxx is not defined</code></td><td><strong>找不到函数或变量：</strong>通常是拆分多文件后，<code>index.html</code> 里 <code>&lt;script&gt;</code> 标签的引入顺序写反了，或者字母大小写拼错了。</td><td>检查 <code>index.html</code>，确保 <code>sketch.js</code> 永远放在所有 <code>&lt;script&gt;</code> 标签的<strong>最底部</strong>；或直接把报错复制给 AI 让它检查拼写。</td></tr>
+        <tr><td><code>Failed to load resource: 404 (Not Found)</code></td><td><strong>找不到外部素材：</strong>图片、字体或音频的文件路径写错了（比如文件实际在 <code>assets/</code> 文件夹里，代码里却直接写了文件名）。</td><td>核对文件名是否完全一致（注意 <code>.png</code> 和 <code>.PNG</code> 大小写区分），确认路径写为 <code>assets/你的文件名</code>。</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>高频工程指挥提示词模板（可直接复制使用）</h2>
+    <div class="card"><div class="t">模板 1：让 AI 帮你生成项目规格说明书（SPEC.md）</div>“我想制作一个名为【填写项目名称】的 P5.js 交互作品。我的画面构想是【描述形状、颜色、布局】，动效希望有【如：弹簧回弹/丝滑缓动】的质感，交互方式是【如：鼠标拖拽/摄像头手势】，整体拉班力效偏向【如：轻盈浮动/果断轻敲】。请根据这些设计意图，在项目根目录为我创建一份结构清晰的 <code>SPEC.md</code> 规格说明书。”</div>
+    <div class="card"><div class="t">模板 2：让 AI 帮你把“巨无霸单文件”拆分成六层架构</div>“目前我的 <code>@sketch.js</code> 代码太长了，容易改乱。请你按照关注点分离的原则，帮我把代码拆分到 <code>src/</code> 文件夹下的多个独立 JS 文件中（例如拆分出数据生成、物理计算、交互逻辑和主渲染循环），并自动帮我更新 <code>@index.html</code> 中的 <code>&lt;script&gt;</code> 引入顺序，确保拆分后画面运行效果与原来完全一致。”</div>
+    <div class="card"><div class="t">模板 3：精准局部修改（防止 AI 误伤其他模块）</div>“请先阅读 <code>@SPEC.md</code> 了解整体设计规范。接下来，我需要调整【某个具体功能，如：手势排斥的力度范围】，请你<strong>只修改 <code>@src/handpose.js</code> 这一个文件</strong>，不要改动其他任何文件的代码。修改前先用 3 句话向我说明你的修改思路。”</div>
+    <div class="card"><div class="t">模板 4：遇到报错时的标准求助姿势</div>“我在浏览器控制台看到了以下红色报错：【粘贴完整报错信息】。请帮我分析是哪一个文件哪一行出了问题，并直接帮我修复它。”</div>
+  </section>
+
+  <nav class="pager" id="pager" aria-label="翻页"></nav>
+</main>
+
+<footer><div class="in"><span>Vibe Coding 创意编程讲义</span><span id="footRight"></span></div></footer>
+
+<script>
+  const LECTURES = [
+    { t: "Vibe Coding 创意编程课程总目录", sub: "从语法直觉到生产级工程", k: "COURSE CATALOG" },
+    { t: "JavaScript 程序构成：核心语法元素解析", k: "第 1 讲", s: "第一阶段 · L1–L2 基础认知" },
+    { t: "P5.js 生态系统：扩展创意编程的边界", k: "第 2 讲", s: "第一阶段 · L1–L2 基础认知" },
+    { t: "Web 前端构建范式：原生三要素与组件化框架", k: "第 3 讲", s: "第一阶段 · L1–L2 基础认知" },
+    { t: "函数功能速查表：蒙德里安系列案例", k: "第 4 讲", s: "第二阶段 · L3–L4 系统建模" },
+    { t: "创意作品意象板：解构与描述", k: "第 5 讲", s: "第二阶段 · L3–L4 系统建模" },
+    { t: "创意编程的语言生态：从 Web 到原生", k: "第 6 讲", s: "第二阶段 · L3–L4 系统建模" },
+    { t: "案例深度解析：手势驱动蒙德里安的代码分层", k: "第 7 讲", s: "第二阶段 · L3–L4 系统建模" },
+    { t: "工作台升级：从在线沙箱到本地 AI 编辑器", k: "第 8 讲", s: "第三阶段 · L5 生产级工程生态" },
+    { t: "工程安全网：用 Git 给创意代码上“保险”", k: "第 9 讲", s: "第三阶段 · L5 生产级工程生态" },
+    { t: "人机协作协议：用 Spec、Skills 与 MCP 指挥 AI", k: "第 10 讲", s: "第三阶段 · L5 生产级工程生态" },
+    { t: "Vibe Coding 排雷速查卡", k: "附录", s: "课程配套实战手册 · 常见报错与高频指挥模板" }
+  ];
+  const pages = document.querySelectorAll("section.page");
+  const titleblock = document.getElementById("titleblock");
+  const pager = document.getElementById("pager");
+
+  let current = 0;
+
+  function go(n) {
+    n = Number(n);
+    current = n >= 0 && n < LECTURES.length ? n : 0;
+    render();
+  }
+
+  function render() {
+    const n = current;
+    const L = LECTURES[n];
+
+    pages.forEach(p => p.classList.toggle("active", p.dataset.page === String(n)));
+    document.body.classList.toggle("home", n === 0);
+    titleblock.innerHTML =
+      '<p class="kicker">' + L.k + '</p><h1>' + L.t + '</h1><p class="meta">' + (n === 0 ? L.sub : L.s) + '</p>';
+
+    let html = "";
+    if (n > 0) {
+      const prev = n - 1;
+      html += '<a role="button" tabindex="0" data-go="' + prev + '"><small>← 上一篇</small>' + (prev === 0 ? "课程目录" : LECTURES[prev].k + "　" + LECTURES[prev].t) + '</a>';
+      html += '<a class="home" role="button" tabindex="0" data-go="0"><small>返回</small>目录 0</a>';
+    }
+    if (n < LECTURES.length - 1) {
+      const next = n + 1;
+      html += '<a class="next" role="button" tabindex="0" data-go="' + next + '"><small>下一篇 →</small>' + LECTURES[next].k + "　" + LECTURES[next].t + '</a>';
+    }
+    pager.innerHTML = html;
+
+    document.getElementById("runRight").textContent = n === 0 ? "目录" : L.k + " / 共 10 讲 + 附录";
+    document.getElementById("footRight").textContent = n === 0 ? "0" : String(n);
+    document.title = (n === 0 ? "" : L.k + "：") + L.t;
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener("click", e => {
+    const t = e.target.closest("[data-go]");
+    if (!t) return;
+    e.preventDefault();
+    go(t.dataset.go);
+  });
+  document.addEventListener("keydown", e => {
+    const t = e.target.closest && e.target.closest("[data-go]");
+    if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); go(t.dataset.go); }
+  });
+
+
+  function unlock() {
+    document.body.classList.remove("locked");
+    try { sessionStorage.setItem("vc-unlocked", "1"); } catch (_) {}
+    render();
+  }
+  function tryUnlock() {
+    const input = document.getElementById("pwd");
+    if (input.value.trim() === "caiyuanpei") unlock();
+    else { document.getElementById("gateErr").textContent = "密码错误，请重试。"; input.select(); }
+  }
+  document.getElementById("gateBtn").addEventListener("click", tryUnlock);
+  document.getElementById("pwd").addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); tryUnlock(); }
+  });
+  let wasUnlocked = false;
+  try { wasUnlocked = sessionStorage.getItem("vc-unlocked") === "1"; } catch (_) {}
+  if (wasUnlocked) unlock();
+  else { render(); document.getElementById("pwd").focus(); }
+</script>
+</body>
+</html>
